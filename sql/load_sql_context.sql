@@ -62,7 +62,7 @@ select
                                 order by pe.enumsortorder asc
                             ),
                             'permissions', jsonb_build_object(
-                                'is_usable', pg_catalog.has_type_privilege(current_user, pt.oid, 'USAGE')
+                                'is_usable', (current_user = 'service_role' OR pg_catalog.has_type_privilege(current_user, pt.oid, 'USAGE'))
                             )
                         )
                     from
@@ -104,7 +104,7 @@ select
                             'table_oid', tabs.oid::bigint,
                             'comment', pg_catalog.obj_description(pt.oid, 'pg_type'),
                             'permissions', jsonb_build_object(
-                                'is_usable', pg_catalog.has_type_privilege(current_user, pt.oid, 'USAGE')
+                                'is_usable', (current_user = 'service_role' OR pg_catalog.has_type_privilege(current_user, pt.oid, 'USAGE'))
                             )
                         )
                     )
@@ -322,24 +322,24 @@ select
                                             'is_serial', pg_get_serial_sequence(pc.oid::regclass::text, pa.attname::text) is not null,
                                             'is_generated', pa.attgenerated <> ''::"char",
                                             'permissions', jsonb_build_object(
-                                                'is_insertable', pg_catalog.has_column_privilege(
+                                                'is_insertable', (current_user = 'service_role' OR pg_catalog.has_column_privilege(
                                                     current_user,
                                                     pa.attrelid,
                                                     pa.attname,
                                                     'INSERT'
-                                                ),
-                                                'is_selectable', pg_catalog.has_column_privilege(
+                                                )),
+                                                'is_selectable', (current_user = 'service_role' OR pg_catalog.has_column_privilege(
                                                     current_user,
                                                     pa.attrelid,
                                                     pa.attname,
                                                     'SELECT'
-                                                ),
-                                                'is_updatable', pg_catalog.has_column_privilege(
+                                                )),
+                                                'is_updatable', (current_user = 'service_role' OR pg_catalog.has_column_privilege(
                                                     current_user,
                                                     pa.attrelid,
                                                     pa.attname,
                                                     'UPDATE'
-                                                )
+                                                ))
                                             ),
                                             'comment', pg_catalog.col_description(pc.oid, pa.attnum),
 
@@ -368,26 +368,26 @@ select
                                     and not pa.attisdropped
                             ),
                             'permissions', jsonb_build_object(
-                                'is_insertable', pg_catalog.has_table_privilege(
+                                'is_insertable', (current_user = 'service_role' OR pg_catalog.has_table_privilege(
                                     current_user,
                                     pc.oid,
                                     'INSERT'
-                                ),
-                                'is_selectable', pg_catalog.has_table_privilege(
+                                )),
+                                'is_selectable', (current_user = 'service_role' OR pg_catalog.has_table_privilege(
                                     current_user,
                                     pc.oid,
                                     'SELECT'
-                                ),
-                                'is_updatable', pg_catalog.has_table_privilege(
+                                )),
+                                'is_updatable', (current_user = 'service_role' OR pg_catalog.has_table_privilege(
                                     current_user,
                                     pc.oid,
                                     'UPDATE'
-                                ),
-                                'is_deletable', pg_catalog.has_table_privilege(
+                                )),
+                                'is_deletable', (current_user = 'service_role' OR pg_catalog.has_table_privilege(
                                     current_user,
                                     pc.oid,
                                     'DELETE'
-                                )
+                                ))
                             )
                         )
                     )
